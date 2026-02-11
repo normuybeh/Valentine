@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Will you be my Galentine? 💘</title>
+  <style>
+    :root { --bg1:#fff0f6; --bg2:#ffe3ec; --text:#2b2b2b; }
+    * { box-sizing: border-box; }
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 20% 20%, var(--bg2), transparent),
+                  radial-gradient(1200px 700px at 80% 80%, #ffd6e7, transparent),
+                  linear-gradient(135deg, var(--bg1), #fff);
+      overflow:hidden;
+    }
+    .card{
+      width:min(720px, 92vw);
+      background: rgba(255,255,255,.75);
+      border: 1px solid rgba(255, 105, 180, .25);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.08);
+      text-align:center;
+      position:relative;
+    }
+    h1{ margin:0 0 10px; font-size: clamp(28px, 5vw, 44px); }
+    p{ margin: 0 0 22px; font-size: clamp(16px, 2.2vw, 18px); opacity:.85; }
+
+    .stage{
+      position:relative;
+      height: 260px;
+      border-radius: 18px;
+      border: 1px dashed rgba(255,105,180,.35);
+      background: rgba(255,255,255,.55);
+      overflow:hidden;
+    }
+
+    .btn{
+      border:0;
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+      user-select:none;
+      position:absolute;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.12);
+      will-change: transform, left, top;
+    }
+    .btn:active{ transform: scale(.98); }
+    #yes{
+      left: 50%;
+      top: 62%;
+      transform: translate(-110%, -50%);
+      background: linear-gradient(180deg, #ff4d8d, #ff2d76);
+      color:white;
+    }
+    #no{
+      left: 50%;
+      top: 62%;
+      transform: translate(10%, -50%);
+      background: linear-gradient(180deg, #f1f3f5, #e9ecef);
+      color:#343a40;
+    }
+    #yes:hover{ filter: brightness(1.05); }
+    #no:hover{ filter: brightness(1.02); }
+
+    .msg{
+      margin-top:18px;
+      font-weight:600;
+      min-height: 24px;
+    }
+    .tiny{
+      margin-top: 10px;
+      font-size: 12px;
+      opacity:.6;
+    }
+
+    /* floating hearts */
+    .heart{
+      position:absolute;
+      font-size: 18px;
+      opacity:.9;
+      animation: floatUp linear forwards;
+      pointer-events:none;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,.12));
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(0) scale(1); opacity:.95; }
+      to{ transform: translateY(-340px) scale(1.2); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Will you be my Galentine? 💘</h1>
+    <p>Choose wisely… (one of these is *very* shy)</p>
+
+    <div class="stage" id="stage" aria-label="valentine playground">
+      <button class="btn" id="yes">Yes 💖</button>
+      <button class="btn" id="no">No 🙈</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+    <div class="tiny">Tip: try to click “No”… if you can 😌</div>
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const yes = document.getElementById("yes");
+    const no = document.getElementById("no");
+    const msg = document.getElementById("msg");
+
+    let noDodges = 0;
+
+    function stageRect(){ return stage.getBoundingClientRect(); }
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function randomPosAvoidingCursor(cursorX, cursorY){
+      const r = stageRect();
+      const btnR = no.getBoundingClientRect();
+
+      // available area inside stage
+      const padding = 12;
+      const maxX = r.width - btnR.width - padding;
+      const maxY = r.height - btnR.height - padding;
+
+      // try a few times to pick a spot far from cursor
+      for (let i=0; i<12; i++){
+        const x = padding + Math.random() * maxX;
+        const y = padding + Math.random() * maxY;
+        const dx = (r.left + x + btnR.width/2) - cursorX;
+        const dy = (r.top + y + btnR.height/2) - cursorY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 140) return {x, y};
+      }
+      // fallback
+      return {
+        x: padding + Math.random() * maxX,
+        y: padding + Math.random() * maxY
+      };
+    }
+
+    function moveNo(cursorX, cursorY){
+      noDodges++;
+      const {x, y} = randomPosAvoidingCursor(cursorX, cursorY);
+      no.style.left = x + "px";
+      no.style.top = y + "px";
+      no.style.transform = "translate(0,0)";
+
+      const lines = [
+        "Nice try 😼",
+        "Nope 🙅‍♀️",
+        "Too slow 🏃‍♂️💨",
+        "I'm shy 🙈",
+        "Absolutely not 😭",
+        "Catch me if you can 😌",
+        "You'll have to do better than that! 😝",
+        "Is that all you've got? 😏",
+        "Haha, almost had me! 😆",
+        "Keep trying! 💪"
+    
+      ];
+      msg.textContent = lines[Math.min(lines.length-1, Math.floor(noDodges/2))];
+
+      // make "Yes" gradually bigger (cute + inevitable)
+      const scale = clamp(1 + noDodges * 0.06, 1, 2.2);
+      yes.style.transform = `translate(-110%, -50%) scale(${scale})`;
+    }
+
+    function popHearts(count=14){
+      const r = stageRect();
+      for (let i=0; i<count; i++){
+        const s = document.createElement("div");
+        s.className = "heart";
+        s.textContent = ["💖","💘","💕","💝","💗"][Math.floor(Math.random()*5)];
+        const x = Math.random() * r.width;
+        const y = r.height + 30 + Math.random()*30;
+        s.style.left = x + "px";
+        s.style.top = y + "px";
+        s.style.animationDuration = (1.6 + Math.random()*1.2) + "s";
+        s.style.fontSize = (16 + Math.random()*18) + "px";
+        stage.appendChild(s);
+        setTimeout(() => s.remove(), 3000);
+      }
+    }
+
+    // Make the NO button run away on hover AND near-cursor movement
+    no.addEventListener("mouseenter", (e) => moveNo(e.clientX, e.clientY));
+    no.addEventListener("pointerdown", (e) => moveNo(e.clientX, e.clientY));
+
+    stage.addEventListener("mousemove", (e) => {
+      const br = no.getBoundingClientRect();
+      const cx = br.left + br.width/2;
+      const cy = br.top + br.height/2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+
+      // if cursor gets close, dodge
+      if (dist < 110) moveNo(e.clientX, e.clientY);
+    });
+
+    yes.addEventListener("click", () => {
+      msg.textContent = "YAY!! 💞 See you on our date 🥰";
+      popHearts(22);
+
+      // lock the NO button in place (defeated)
+      no.disabled = true;
+      no.style.opacity = .5;
+      no.style.cursor = "not-allowed";
+
+      yes.textContent = "Best decision ever 💖";
+    });
+
+    // on load: convert centered absolute buttons into stage-based positions
+    // (so they behave well on different screen sizes)
+    window.addEventListener("load", () => {
+      // set initial "no" position explicitly inside stage
+      const r = stageRect();
+      const btnR = no.getBoundingClientRect();
+      no.style.left = (r.width/2 + 20) + "px";
+      no.style.top = (r.height*0.62 - btnR.height/2) + "px";
+      no.style.transform = "translate(0,0)";
+    });
+
+    // keep positions sane on resize
+    window.addEventListener("resize", () => {
+      // re-center YES nicely; NO will keep its last coords relative to stage,
+      // but clamped to remain inside
+      const r = stageRect();
+      const noR = no.getBoundingClientRect();
+      const padding = 12;
+
+      // compute current left/top from style
+      let left = parseFloat(no.style.left || "0");
+      let top = parseFloat(no.style.top || "0");
+
+      const maxX = r.width - noR.width - padding;
+      const maxY = r.height - noR.height - padding;
+
+      no.style.left = clamp(left, padding, maxX) + "px";
+      no.style.top = clamp(top, padding, maxY) + "px";
+
+      yes.style.left = "50%";
+      yes.style.top = "62%";
+      yes.style.transform = yes.style.transform.includes("scale")
+        ? yes.style.transform // keep scale
+        : "translate(-110%, -50%)";
+    });
+  </script>
+</body>
+</html>
